@@ -1,0 +1,43 @@
+# Harbor framework (cloned repo)
+harbor/
+
+# Execution logs
+multi-bug-fix-task/execution_logs/
+execution_logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+task_design_notes.md
+SUBMISSION_CHECKLIST.md
+
+
+# Docker
+.docker/

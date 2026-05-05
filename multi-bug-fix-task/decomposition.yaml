@@ -1,0 +1,117 @@
+coordination_pattern: fan-out-synthesize
+
+sub_tasks:
+  - id: fix_bug1_template_globals_in_macros
+    description: >
+      Fix the template global variables accessibility issue in Jinja2 macros.
+      The bug is in flask/templating.py where template globals registered with
+      @app.template_global() are not accessible inside macros. Investigate how
+      template context is constructed and ensure globals are properly included
+      in the context passed to macro rendering. Verify the fix by ensuring
+      template globals work correctly within macro definitions. Create a test
+      to verify this functionality and ensure existing template tests still pass.
+    depends_on: []
+    parallel_group: fix
+
+  - id: fix_bug2_blueprint_url_prefix_slashes
+    description: >
+      Fix the Blueprint URL prefix double slash issue. The bug is in
+      flask/blueprints.py where URL prefixes with trailing slashes combined
+      with routes having leading slashes produce URLs with double slashes
+      (e.g., /api//users). Implement URL normalization logic to handle slash
+      combinations correctly. Ensure the fix handles all cases: prefix with/without
+      trailing slash, route with/without leading slash. Verify blueprint routes
+      are correctly formed and existing blueprint tests pass.
+    depends_on: []
+    parallel_group: fix
+
+  - id: fix_bug3_session_cookie_samesite_none
+    description: >
+      Fix the session cookie SameSite=None attribute not being applied. The bug
+      is in flask/sessions.py where SESSION_COOKIE_SAMESITE='None' doesn't include
+      the SameSite attribute in the Set-Cookie header. Modify the cookie setting
+      logic to properly handle the 'None' value (note that SameSite=None requires
+      Secure=True in modern browsers). Ensure the fix respects the configuration
+      and existing session tests pass.
+    depends_on: []
+    parallel_group: fix
+
+  - id: fix_bug4_error_handler_registration_order
+    description: >
+      Fix the error handler registration order issue. The bug is in flask/app.py
+      where multiple error handlers registered for the same error code don't
+      consistently use the most recently registered handler. The expected behavior
+      is that the last registered handler should override previous ones. Investigate
+      the error handler storage structure (likely a dict or list) and ensure the
+      registration logic gives precedence to the most recent handler. Verify
+      existing error handling tests pass.
+    depends_on: []
+    parallel_group: fix
+
+  - id: fix_bug5_static_file_cache_headers
+    description: >
+      Fix the missing Cache-Control headers for versioned static assets. The bug
+      is in flask/helpers.py where static files requested with version query
+      parameters (e.g., style.css?v=123) don't automatically receive appropriate
+      cache headers. Implement logic to detect versioned static file requests and
+      add Cache-Control headers. Consider appropriate cache duration for versioned
+      assets. Ensure the fix doesn't affect non-versioned static files and existing
+      static file tests pass.
+    depends_on: []
+    parallel_group: fix
+
+  - id: fix_bug6_teardown_function_order
+    description: >
+      Fix the request context teardown function execution order. The bug is in
+      flask/ctx.py where teardown functions registered with @app.teardown_request
+      are not called in LIFO (Last In, First Out) order. They should execute in
+      reverse registration order for proper cleanup semantics. Investigate how
+      teardown functions are stored and called, and modify the execution order
+      to be LIFO. Verify with a test that creates multiple teardown handlers and
+      checks execution order. Ensure existing context tests pass.
+    depends_on: []
+    parallel_group: fix
+
+  - id: fix_bug7_json_date_serialization
+    description: >
+      Fix the JSON encoder to handle datetime.date objects. The bug is in
+      flask/json/provider.py where the JSON encoder can serialize datetime.datetime
+      objects but fails with datetime.date objects. Extend the JSON encoder to
+      handle date objects by converting them to ISO format strings (YYYY-MM-DD).
+      Ensure both datetime and date objects serialize correctly. Verify existing
+      JSON serialization tests pass and add coverage for date objects.
+    depends_on: []
+    parallel_group: fix
+
+  - id: fix_bug8_cli_command_sorting
+    description: >
+      Fix CLI command groups to display in alphabetical order in help output.
+      The bug is in flask/cli.py where command groups registered with
+      @app.cli.group() appear in random order in `flask --help`. Modify the
+      help text generation logic to sort command groups alphabetically before
+      displaying. Ensure the fix applies to the help output without affecting
+      command functionality. Verify existing CLI tests pass.
+    depends_on: []
+    parallel_group: fix
+
+  - id: synthesize_and_verify
+    description: >
+      Review all bug fixes from the parallel agents. Verify that all 8 bugs
+      have been addressed by checking the git commit history and modified files.
+      Ensure no fixes conflict with each other by running the complete Flask
+      test suite. Verify that the required output file /logs/agent/fix_summary.json
+      is properly formatted with all bug IDs, modified file paths, and a summary.
+      If any bug is missing, identify which one and flag it. If any tests fail,
+      investigate potential conflicts between fixes. Merge all changes into a
+      cohesive solution and ensure all success criteria are met: all tests pass,
+      output JSON is complete, and changes are properly committed.
+    depends_on:
+      - fix_bug1_template_globals_in_macros
+      - fix_bug2_blueprint_url_prefix_slashes
+      - fix_bug3_session_cookie_samesite_none
+      - fix_bug4_error_handler_registration_order
+      - fix_bug5_static_file_cache_headers
+      - fix_bug6_teardown_function_order
+      - fix_bug7_json_date_serialization
+      - fix_bug8_cli_command_sorting
+    parallel_group: synthesize

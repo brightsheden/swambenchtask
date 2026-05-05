@@ -1,0 +1,25 @@
+[task]
+name = "swarmbench/multi-bug-fix-flask-8bugs"
+description = "Fix eight independent bugs across Flask web framework: template globals in macros, blueprint URL prefix double slashes, session cookie SameSite=None attribute, error handler registration order, static file cache headers for versioned assets, request context teardown LIFO order, JSON date serialization, and CLI command alphabetical sorting."
+
+[metadata]
+verifier_type = "executable"
+domain = "code-swe"
+coordination_pattern = "fan-out-synthesize"
+human_solving_hours_estimate = 6.0
+human_solving_hours_justification = "Eight bugs across Flask framework. Four are simple one-file fixes averaging ~30min each: template globals registration, session cookie attribute check, JSON encoder date handling, CLI sorting (~2h total). Four are moderate requiring logic changes averaging ~1h each: blueprint URL normalization, error handler override logic, static file header logic, teardown function ordering (~4h). Total ~6h for a senior Python developer familiar with Flask internals."
+estimated_sub_agents = 9
+input_token_estimate = 180000
+reference_link = "https://github.com/pallets/flask"
+why_multi_agent = "Flask is a 15K+ line Python web framework with 30+ module files spanning templating, routing, sessions, error handling, static files, context management, JSON, and CLI subsystems. Eight bugs are distributed across eight different modules. A single agent must sequentially explore each module, understand its architecture, locate the bug, implement a fix, and verify tests - losing context between modules and risking incomplete coverage or timeout. Eight parallel sub-agents can each focus exclusively on one module with dedicated context, then a synthesizer verifies all fixes integrate cleanly and no test regressions occur."
+
+[agent]
+timeout_sec = 600
+
+[verifier]
+timeout_sec = 300
+
+[environment]
+cpus = 2
+memory_mb = 4096
+build_timeout_sec = 600
